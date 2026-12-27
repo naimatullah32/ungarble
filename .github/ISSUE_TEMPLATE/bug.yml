@@ -1,0 +1,14 @@
+name: Wrong result or bug
+description: Text is still garbled, a letter is wrong, or ungarble crashed
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: "What happened?", description: "Paste the output of: ungarble FILE.pdf --check" }
+    validations: { required: true }
+  - type: textarea
+    id: file
+    attributes: { label: "Example PDF or how it was made", description: "Never attach private documents." }
+  - type: input
+    id: versions
+    attributes: { label: "ungarble, Tesseract and operating system versions" }
