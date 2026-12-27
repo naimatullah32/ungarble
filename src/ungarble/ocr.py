@@ -37,6 +37,8 @@ def tesseract() -> str:
     path = os.environ.get("TESSERACT") or shutil.which("tesseract")
     if not path and os.name == "nt":
         path = next((p for p in (r"C:\Program Files\Tesseract-OCR\tesseract.exe",) if os.path.exists(p)), None)
+    if path and not shutil.which(path):
+        raise OcrError(f"TESSERACT points to a program that doesn't exist: {path}")
     if not path:
         raise OcrError("Tesseract is not installed. See https://tesseract-ocr.github.io/tessdoc/Installation.html")
     return path

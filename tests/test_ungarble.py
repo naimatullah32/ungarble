@@ -98,3 +98,9 @@ def test_command_line(tmp_path, capsys):
     assert cli.main([str(tmp_path / "broken.fixed.pdf"), "--check", "--json"]) == 0
     assert json.loads(capsys.readouterr().out)["broken"] is False
     assert cli.main([str(tmp_path / "nothing.pdf")]) == 2
+
+
+def test_wrong_tesseract_path_is_explained(monkeypatch):
+    monkeypatch.setenv("TESSERACT", "/nope/tesseract")
+    with pytest.raises(ungarble.UngarbleError, match="doesn't exist"):
+        ungarble.check(DATA / "en.pdf")

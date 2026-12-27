@@ -26,21 +26,63 @@ The usual answer is to run OCR over the whole file with OCRmyPDF's `--force-ocr`
 
 ## Quick start
 
-You need Python 3.10 or newer and [Tesseract](https://tesseract-ocr.github.io/tessdoc/Installation.html).
+You need [Python](https://www.python.org/downloads/) 3.10 or newer, [Git](https://git-scm.com/downloads) and Tesseract.
+
+**1. Install Tesseract**
+
+| System | Command |
+| --- | --- |
+| Windows | `winget install UB-Mannheim.TesseractOCR` |
+| macOS | `brew install tesseract` |
+| Ubuntu, Debian | `sudo apt install tesseract-ocr` |
+
+**2. Install ungarble**
 
 ```bash
-# Ubuntu or Debian: sudo apt install tesseract-ocr
-# macOS:            brew install tesseract
-# Windows:          winget install UB-Mannheim.TesseractOCR
 pip install git+https://github.com/naimatullah32/ungarble
-
-ungarble broken.pdf            # saves broken.fixed.pdf
-ungarble broken.pdf --check    # only looks, writes nothing
 ```
 
-For other languages, install the Tesseract data and name it: `ungarble vertrag.pdf --lang deu`.
+**3. Repair a PDF.** Open a terminal in the folder with your PDF:
 
-From Python, for example before you index documents:
+```bash
+ungarble broken.pdf
+```
+
+The result is saved next to it as `broken.fixed.pdf`. Open it, copy a sentence and paste it somewhere to check.
+
+To look without writing anything, use `ungarble broken.pdf --check`.
+
+### Try it on a real file
+
+No broken PDF at hand? Download [tracemonkey.pdf](https://github.com/mozilla/pdf.js/blob/master/test/pdfs/tracemonkey.pdf), and copy the labels of the bar chart on page 12. You get `!"#$!"#%`. Run `ungarble tracemonkey.pdf`, and copy the same labels from `tracemonkey.fixed.pdf`: `0% 10% 20%`.
+
+### What the result means
+
+| Word | Meaning |
+| --- | --- |
+| `OK` | This font copies correctly. It is left alone |
+| `BROKEN` | This font copies as garbage. It is repaired, unless you use `--check` |
+| `UNCLEAR` | Too little text, or OCR could not read it well. It is left alone |
+| `SYMBOLS` | Formulas or icons. They are left alone |
+| `UNSUPPORTED` | A kind of font ungarble can't repair yet |
+
+### Other languages
+
+Name the language of the text, or the repair is refused or wrong: `ungarble vertrag.pdf --lang deu`. For two languages, use `--lang eng+deu`. Each language needs its Tesseract data, for example `sudo apt install tesseract-ocr-deu`. The Windows installer lets you choose languages.
+
+### Something went wrong?
+
+| Message | What to do |
+| --- | --- |
+| `ungarble` is not recognized, or command not found | Run `python -m ungarble.cli broken.pdf` instead |
+| Tesseract is not installed | Install it, then open a new terminal. If it is still not found, set `TESSERACT` to the full path of the program |
+| Tesseract has no language data | Install the data for that language, or correct `--lang` |
+| This PDF has no text, only pictures | It is a scan. Use [OCRmyPDF](https://github.com/ocrmypdf/OCRmyPDF) |
+| This PDF is protected, or needs a password | Save an unprotected copy first, if you are allowed to |
+
+## Use it from Python
+
+For example before you index documents:
 
 ```python
 import ungarble
